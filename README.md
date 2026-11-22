@@ -2,3 +2,6 @@
 
 ## Grupo:
  - João Salles Rocha
+ - Mell Feital Rocha
+ - Letícia Ferreira de Souza Baptista
+ - Rodrigo Muzzi Cavalieri
