@@ -1,14 +1,39 @@
-CC = gcc
-FLAGS = -Wall -pedantic -lpthread
+# Compiler
+CXX = g++
+
+# Compiler and linker flags
+CXXFLAGS = -Wall -Wextra -pedantic -pthread
+LDFLAGS =
+
+# Project files
 SOURCES = src/main.cpp
+TARGET = main
 
-all: main
+# Detect Windows
+ifeq ($(OS),Windows_NT)
+    EXE = .exe
+    RM = del /Q
+    NULL = 2>NUL
+else
+    EXE =
+    RM = rm -f
+endif
 
-main:
-	$(CC) $(SOURCES) -o main $(FLAGS)
+TARGET := $(TARGET)$(EXE)
+
+.PHONY: all clean run
+
+all: $(TARGET)
+
+$(TARGET): $(SOURCES)
+	$(CXX) $(CXXFLAGS) $(SOURCES) -o $(TARGET) $(LDFLAGS)
 
 clean:
-	find . -type f -executable -not -name "*.c" -not -name "makefile" -delete
+ifeq ($(OS),Windows_NT)
+	@if exist $(TARGET) $(RM) $(TARGET)
+else
+	$(RM) $(TARGET)
+endif
 
 run: all
-	./main
+	./$(TARGET)
