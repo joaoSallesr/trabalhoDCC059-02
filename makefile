@@ -6,7 +6,8 @@ CXXFLAGS = -Wall -Wextra -pedantic -pthread -Iinclude
 LDFLAGS =
 
 # Project files
-SOURCES = $(wildcard src/*.cpp)
+SOURCES =  $(wildcard src/*.cpp) \
+           $(wildcard src/graph/*.cpp)
 TARGET = main
 
 # Detect Windows

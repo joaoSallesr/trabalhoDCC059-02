@@ -1,5 +1,3 @@
-#include "header.h"
-
 #include <random>
 
 void generate_seed(void) {
