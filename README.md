@@ -2,9 +2,9 @@
 
 ## Implementação de árvore geradora com mínimo de vértices de ramificação
 Um vértice de uma árvore T é de ramificação se tem grau maior que 2 em T.  Dado um grafo G = (V, E) conexo, o problema consiste em encontrar uma árvore geradora T de G com o menor número possível de vértices de ramificação:
-$$
+```math
 min |{ v ∈ V : grauT (v) > 2 }|
-$$
+```
 
 ## Execução - Linux:
 - $ make clean
