@@ -25,4 +25,5 @@ class Graph {
     void removeEdge(int source, int destination);
 
     void printGraph();
+    void completeGraph();
 };

@@ -37,12 +37,15 @@ void Graph::removeNode(int id) {
 }
 
 void Graph::addEdge(int source, int destination, double weight) {
+    if (source == destination)
+        return;
+
     // Check if both Nodes exist
     if (nodes.find(source) == nodes.end() || nodes.find(destination) == nodes.end())
         return;
 
     // Check if Edge is weighted
-    if (weightedEdges)
+    if (!weightedEdges)
         weight = 0.0;
 
     // Add Edge to both Nodes
@@ -103,4 +106,10 @@ void Graph::printGraph() {
 
         printf("NULL\n");
     }
+}
+
+void Graph::completeGraph() {
+    for (size_t source = 0; source < adjList.size(); source++)
+        for (size_t destination = source + 1; destination < adjList.size(); destination++)
+            addEdge(source, destination);
 }
