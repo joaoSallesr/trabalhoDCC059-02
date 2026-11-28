@@ -1,4 +1,4 @@
-#include "edge.h"
+#include "graph/edge.h"
 
 Edge::Edge(int source, int destination, double weight)
     : source(source), destination(destination), weight(weight) {}

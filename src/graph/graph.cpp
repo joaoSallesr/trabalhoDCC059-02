@@ -1,4 +1,4 @@
-#include "graph.h"
+#include "graph/graph.h"
 
 Graph::Graph(bool directed, bool weightedNodes, bool weightedEdges)
     : directed(directed), weightedNodes(weightedNodes), weightedEdges(weightedEdges) {}
@@ -23,8 +23,8 @@ void Graph::removeNode(int id) {
     adjList.erase(id);
 
     // Go through adjList checking every Node
-    for (auto i = adjList.begin(); i != adjList.end(); ++i) {
-        std::list<Edge>& edges = i->second;
+    for (auto node = adjList.begin(); node != adjList.end(); ++node) {
+        std::list<Edge>& edges = node->second;
 
         // Go through this Node edges and check destination
         for (auto edge = edges.begin(); edge != edges.end();) {
@@ -36,7 +36,71 @@ void Graph::removeNode(int id) {
     }
 }
 
-void Graph::addEdge(int source, int destination, double weight) {}
-void Graph::removeEdge(int source, int destination) {}
+void Graph::addEdge(int source, int destination, double weight) {
+    // Check if both Nodes exist
+    if (nodes.find(source) == nodes.end() || nodes.find(destination) == nodes.end())
+        return;
 
-void Graph::printGraph() {}
+    // Check if Edge is weighted
+    if (weightedEdges)
+        weight = 0.0;
+
+    // Add Edge to both Nodes
+    adjList[source].emplace_back(source, destination, weight);
+
+    if (!directed)
+        adjList[destination].emplace_back(destination, source, weight);
+}
+
+void Graph::removeEdge(int source, int destination) {
+    // Check if Source Node exists
+    if (adjList.find(source) == adjList.end())
+        return;
+
+    // Remove Edge: Source -> Destination
+    for (auto edge = adjList[source].begin(); edge != adjList[source].end(); ++edge) {
+        if (edge->getDestination() == destination)
+            edge = adjList[source].erase(edge);
+        else
+            edge++;
+    }
+
+    // If not directed Graph, remove Edge: Destination -> Source
+    if (!directed) {
+        for (auto edge = adjList[destination].begin(); edge != adjList[destination].end(); ++edge) {
+            if (edge->getDestination() == source)
+                edge = adjList[destination].erase(edge);
+            else
+                edge++;
+        }
+    }
+}
+
+void Graph::printGraph() {
+    if (nodes.empty()) {
+        printf("Empty Graph\n");
+        return;
+    }
+
+    if (directed)
+        printf("Directed Graph:\n");
+    else
+        printf("Undirected Graph:\n");
+
+    for (size_t node = 0; node < adjList.size(); node++) {
+        if (weightedNodes)
+            printf("%d(%.2f): ", nodes[node].getId(), nodes[node].getWeight());
+        else
+            printf("%d: ", nodes[node].getId());
+
+        // Go through this Node edges and check destination
+        for (auto edge = adjList[node].begin(); edge != adjList[node].end(); ++edge) {
+            if (weightedEdges)
+                printf("%d(%.2f) -> ", edge->getDestination(), edge->getWeight());
+            else
+                printf("%d -> ", edge->getDestination());
+        }
+
+        printf("NULL\n");
+    }
+}

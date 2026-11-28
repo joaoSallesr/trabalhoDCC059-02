@@ -3,8 +3,8 @@
 #include <list>
 #include <map>
 
-#include "edge.h"
-#include "node.h"
+#include "graph/edge.h"
+#include "graph/node.h"
 
 class Graph {
   private:

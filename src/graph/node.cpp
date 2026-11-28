@@ -1,4 +1,4 @@
-#include "node.h"
+#include "graph/node.h"
 
 Node::Node(int id, double weight) : id(id), weight(weight) {}
 
