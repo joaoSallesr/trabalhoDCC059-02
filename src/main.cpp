@@ -5,7 +5,7 @@
 
 int main() {
     printf("Generating random seed\n");
-    generate_seed();
+    printf("Seed: %u\n", generate_seed());
 
     Graph g1;
     Graph g2(true);
@@ -28,6 +28,10 @@ int main() {
     g2.printGraph();
     g3.printGraph();
     g4.printGraph();
+
+    g1.removeEdge(0, 2);
+    printf("Depois de remover a aresta 0-2:\n");
+    g1.printGraph();
 
     return 0;
 }

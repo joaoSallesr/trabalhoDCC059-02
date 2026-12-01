@@ -2,12 +2,14 @@
 CXX = g++
 
 # Compiler and linker flags
-CXXFLAGS = -Wall -Wextra -pedantic -pthread -Iinclude
+CXXFLAGS = -std=c++17 -O2 -Wall -Wextra -pedantic -pthread -Iinclude
 LDFLAGS =
 
 # Project files
 SOURCES =  $(wildcard src/*.cpp) \
-           $(wildcard src/graph/*.cpp)
+           $(wildcard src/graph/*.cpp) \
+           $(wildcard src/algorithms/*.cpp) \
+           $(wildcard src/io/*.cpp)
 TARGET = main
 
 # Detect Windows
