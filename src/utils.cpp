@@ -3,14 +3,14 @@
 #include <chrono>
 #include <ctime>
 
-uint32_t generate_seed(void) {
+uint32_t generateSeed(void) {
     auto now = std::chrono::system_clock::now().time_since_epoch();
     auto nanoseconds = std::chrono::duration_cast<std::chrono::nanoseconds>(now).count();
 
     return static_cast<uint32_t>(nanoseconds);
 }
 
-std::string current_datetime(void) {
+std::string currentDatetime(void) {
     std::time_t now = std::time(nullptr);
     char buffer[32];
 

@@ -1,4 +1,4 @@
-#include "graph/instance_reader.h"
+#include "graph/instanceReader.h"
 
 #include <filesystem>
 #include <fstream>
@@ -6,15 +6,15 @@
 
 namespace fs = std::filesystem;
 
-static std::string find_instance_path(const std::string& name) {
+static std::string findInstancePath(const std::string& name) {
     fs::path p(name);
     if (p.has_parent_path())
         return p.string();
     return (fs::path("instances") / p).string();
 }
 
-Graph read_instance(const std::string& name) {
-    std::string path = find_instance_path(name);
+Graph readInstance(const std::string& name) {
+    std::string path = findInstancePath(name);
     std::ifstream f(path);
 
     if (!f.is_open())

@@ -4,7 +4,7 @@
 #include <string>
 
 // Seed randomizada gerada com Data/Hora
-uint32_t generate_seed(void);
+uint32_t generateSeed(void);
 
 // Data/Hora no formato: "YYYY-MM-DD HH:MM:SS".
-std::string current_datetime(void);
+std::string currentDatetime(void);
