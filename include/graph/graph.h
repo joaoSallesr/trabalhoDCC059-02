@@ -2,6 +2,7 @@
 
 #include <list>
 #include <map>
+#include <vector>
 
 #include "graph/edge.h"
 #include "graph/node.h"
@@ -24,6 +25,16 @@ class Graph {
     void addEdge(int source, int destination, double weight = 0);
     void removeEdge(int source, int destination);
 
-    void printGraph();
+    bool isDirected() const;
+    bool hasNode(int id) const;
+    bool hasEdge(int source, int destination) const;
+    int getNumNodes() const;
+    int getNumEdges() const;
+    int getDegree(int id) const;
+    std::vector<int> getNodeIds() const;
+    const std::list<Edge>& getNeighbors(int id) const;
+    bool isConnected() const;
+
+    void printGraph() const;
     void completeGraph();
 };
