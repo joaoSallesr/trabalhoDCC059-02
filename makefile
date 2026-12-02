@@ -7,9 +7,7 @@ LDFLAGS =
 
 # Project files
 SOURCES =  $(wildcard src/*.cpp) \
-           $(wildcard src/graph/*.cpp) \
-           $(wildcard src/algorithms/*.cpp) \
-           $(wildcard src/io/*.cpp)
+           $(wildcard src/graph/*.cpp)
 TARGET = main
 
 # Detect Windows

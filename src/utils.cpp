@@ -4,7 +4,6 @@
 #include <ctime>
 
 uint32_t generate_seed(void) {
-    // Nanoseconds since the epoch: two executions never get the same seed in practice
     auto now = std::chrono::system_clock::now().time_since_epoch();
     auto nanoseconds = std::chrono::duration_cast<std::chrono::nanoseconds>(now).count();
 

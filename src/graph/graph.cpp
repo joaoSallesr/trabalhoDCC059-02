@@ -10,47 +10,47 @@ Graph::Graph(bool directed, bool weightedNodes, bool weightedEdges)
     : directed(directed), weightedNodes(weightedNodes), weightedEdges(weightedEdges) {}
 
 void Graph::addNode(int id, double weight) {
-    // Check if Node is weighted
+    // Verifica se o nó tem peso
     if (!weightedNodes)
         weight = 0.0;
 
-    // Add Node
+    // Adiciona nó
     nodes.emplace(id, Node(id, weight));
     adjList.try_emplace(id);
 }
 
 void Graph::removeNode(int id) {
-    // Check if Node exists
+    // Verifica se o nó existe
     if (nodes.find(id) == nodes.end())
         return;
 
-    // Remove Node
+    // Remove nó
     nodes.erase(id);
     adjList.erase(id);
 
-    // Go through adjList removing every Edge that points to the deleted Node
+    // Percorre adjList removendo todas as arestas que apontam para nós deletados
     for (auto& entry : adjList)
         entry.second.remove_if([id](const Edge& edge) { return edge.getDestination() == id; });
 }
 
 void Graph::addEdge(int source, int destination, double weight) {
-    // Self-loops are never part of a spanning tree
+    // Ignora self-loop
     if (source == destination)
         return;
 
-    // Check if both Nodes exist
+    // Verifica se ambos os nós existem
     if (!hasNode(source) || !hasNode(destination))
         return;
 
-    // Ignore repeated Edges (the instances are simple graphs)
+    // Ignora arestas repetidas
     if (hasEdge(source, destination))
         return;
 
-    // Check if Edge is weighted
+    // Verifica se a aresta tem peso
     if (!weightedEdges)
         weight = 0.0;
 
-    // Add Edge to both Nodes
+    // Adiciona aresta à adjList de ambos os nós (caso seja direcionado)
     adjList[source].emplace_back(source, destination, weight);
 
     if (!directed)
@@ -58,13 +58,13 @@ void Graph::addEdge(int source, int destination, double weight) {
 }
 
 void Graph::removeEdge(int source, int destination) {
-    // Remove Edge: Source -> Destination
+    // Remove aresta: origem -> destino
     auto src = adjList.find(source);
     if (src != adjList.end())
         src->second.remove_if(
             [destination](const Edge& edge) { return edge.getDestination() == destination; });
 
-    // If not directed Graph, remove Edge: Destination -> Source
+    // Se não direcionado, remove aresta: destino -> origem
     if (!directed) {
         auto dst = adjList.find(destination);
         if (dst != adjList.end())
@@ -102,7 +102,7 @@ int Graph::getNumEdges() const {
     for (const auto& entry : adjList)
         total += entry.second.size();
 
-    // Undirected Edges are stored twice
+    // Arestas não direcionadas são armazenadas duas vezes
     return static_cast<int>(directed ? total : total / 2);
 }
 
@@ -115,7 +115,7 @@ std::vector<int> Graph::getNodeIds() const {
     std::vector<int> ids;
     ids.reserve(nodes.size());
     for (const auto& entry : nodes)
-        ids.push_back(entry.first); // std::map keeps the ids sorted
+        ids.push_back(entry.first);
     return ids;
 }
 
@@ -126,7 +126,6 @@ const std::list<Edge>& Graph::getNeighbors(int id) const {
 }
 
 bool Graph::isConnected() const {
-    // Connectivity ignoring Edge direction is enough for the instances of this work
     if (nodes.empty())
         return true;
 
@@ -169,7 +168,7 @@ void Graph::printGraph() const {
         else
             printf("%d: ", node.getId());
 
-        // Go through this Node edges and print destination
+        // Percorre arestas do nó e printa destino
         for (const Edge& edge : entry.second) {
             if (weightedEdges)
                 printf("%d(%.2f) -> ", edge.getDestination(), edge.getWeight());

@@ -19,14 +19,12 @@ class Graph {
   public:
     Graph(bool directed = false, bool weightedNodes = false, bool weightedEdges = false);
 
-    // Construction
     void addNode(int id, double weight = 0);
     void removeNode(int id);
 
     void addEdge(int source, int destination, double weight = 0);
     void removeEdge(int source, int destination);
 
-    // Queries
     bool isDirected() const;
     bool hasNode(int id) const;
     bool hasEdge(int source, int destination) const;
@@ -37,7 +35,6 @@ class Graph {
     const std::list<Edge>& getNeighbors(int id) const;
     bool isConnected() const;
 
-    // Output / helpers
     void printGraph() const;
     void completeGraph();
 };
