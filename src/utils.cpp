@@ -17,8 +17,3 @@ std::string current_datetime(void) {
     std::strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
     return std::string(buffer);
 }
-
-std::string base_name(const std::string& path) {
-    size_t pos = path.find_last_of("/\\");
-    return pos == std::string::npos ? path : path.substr(pos + 1);
-}
