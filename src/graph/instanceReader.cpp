@@ -38,5 +38,7 @@ Graph readInstance(const std::string& name) {
         g.addEdge(u, v);
     }
 
+    f.close();
+
     return g;
 }

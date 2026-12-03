@@ -18,4 +18,5 @@ class Solution {
     const std::vector<Edge>& getEdges() const;
     int getNumBranchNodes() const;
     int getDegree(int id) const;
+    void printSolution() const;
 };
