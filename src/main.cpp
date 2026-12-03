@@ -34,6 +34,8 @@ int main() {
 
     // Printa a solução no solution.txt
     s.printSolution();
+    
+    printf("Vertices de ramificacao: %d\n", s.getNumBranchNodes());
 
     return 0;
 }
