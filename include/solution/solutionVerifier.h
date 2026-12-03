@@ -4,4 +4,4 @@
 #include "solution/solution.h"
 
 // Verifica se a solução é uma árvore geradora e se o número de ramificações está correto
-bool verifySolution(const Graph& g, const Solution& s);
+bool verifySolution(const Graph& g, const Solution& s, std::string& error);
