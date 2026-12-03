@@ -6,7 +6,7 @@
 #include "graph/instanceReader.h"
 #include "solution/solution.h"
 #include "solution/solutionVerifier.h"
-#include "utils.h"
+#include "utils/seed.h"
 
 int main() {
     uint32_t seed = generateSeed();
@@ -24,11 +24,11 @@ int main() {
     // Gera solução
     Solution s(g.getNodeIds());
     // teste
-    s.addEdge(3, 2);
-    s.addEdge(2, 0);
-    s.addEdge(0, 5);
-    s.addEdge(5, 1);
-    s.addEdge(1, 4);
+    s.addEdge(4, 3);
+    s.addEdge(3, 1);
+    s.addEdge(1, 6);
+    s.addEdge(6, 2);
+    s.addEdge(2, 5);
 
     // Verfica solução
     std::string error;

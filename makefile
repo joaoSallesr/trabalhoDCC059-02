@@ -8,7 +8,8 @@ LDFLAGS =
 # Project files
 SOURCES =  $(wildcard src/*.cpp) \
            $(wildcard src/graph/*.cpp) \
-           $(wildcard src/solution/*.cpp)
+           $(wildcard src/solution/*.cpp) \
+           $(wildcard src/utils/*.cpp)
 
 TARGET = main
 

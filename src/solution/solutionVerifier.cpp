@@ -11,18 +11,18 @@ static bool verifySpanningTree(const Graph& g, const Solution& s, std::string& e
 
     // Verifica se tem (n - 1) arestas
     if (s.getEdges().size() != static_cast<size_t>(g.getNumNodes() - 1)) {
-        error = "Solucao apresenta numero de arestas diferente de (n - 1)";
+        error = "Solucao apresenta numero de Arestas diferente de (n - 1)";
         return false;
     }
 
     // Verifica se todos os nós e arestas estão presentes no grafo original
     for (const Edge& e : s.getEdges()) {
         if (!g.hasNode(e.getSource()) || !g.hasNode(e.getDestination())) {
-            error = "Solucao apresenta no inexistente no grafo original";
+            error = "Solucao apresenta Nos inexistentes no Grafo original";
             return false;
         }
         if (!g.hasEdge(e.getSource(), e.getDestination())) {
-            error = "Solucao apresenta aresta diferente do grafo original";
+            error = "Solucao apresenta Arestas diferente do Grafo original";
             return false;
         }
     }
@@ -48,7 +48,7 @@ static bool verifyConnectivity(const Graph& g, const Solution& s, std::string& e
 
         // Verifica ciclo
         if (a == b) {
-            error = "Solucao apresenta um ciclo";
+            error = "Solucao apresenta ciclo";
             return false;
         }
 
