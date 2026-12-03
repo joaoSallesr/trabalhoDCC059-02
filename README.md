@@ -8,12 +8,12 @@ min |{ v ∈ V : grauT (v) > 2 }|
 
 ## Execução - Linux:
 - $ make clean
-- $ make main
+- $ make all
 - $ make run
 
 ## Execução - Windows:
 - $ mingw32-make.exe clean
-- $ mingw32-make.exe main
+- $ mingw32-make.exe all
 - $ mingw32-make.exe run
 
 ## Grupo:

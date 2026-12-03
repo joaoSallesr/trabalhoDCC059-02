@@ -1,3 +1,4 @@
+#include <random>
 #include <stdio.h>
 #include <string>
 
@@ -8,8 +9,11 @@
 #include "utils.h"
 
 int main() {
+    uint32_t seed = generateSeed();
+
     printf("Generating random seed\n");
-    printf("Seed: %u\n", generateSeed());
+    printf("Seed: %u\n", seed);
+    std::mt19937 gen(seed);
 
     // Gera grafo
     Graph g = readInstance("instance1.txt");

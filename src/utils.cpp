@@ -4,10 +4,9 @@
 #include <ctime>
 
 uint32_t generateSeed(void) {
-    auto now = std::chrono::system_clock::now().time_since_epoch();
-    auto nanoseconds = std::chrono::duration_cast<std::chrono::nanoseconds>(now).count();
+    auto seed = std::chrono::system_clock::now().time_since_epoch().count();
 
-    return static_cast<uint32_t>(nanoseconds);
+    return static_cast<uint32_t>(seed);
 }
 
 std::string currentDatetime(void) {

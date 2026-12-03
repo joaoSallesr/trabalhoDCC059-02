@@ -2,6 +2,7 @@
 
 #include <fstream>
 #include <iostream>
+#include <stdexcept>
 
 Solution::Solution(const std::vector<int>& nodeIds) : numBranchNodes(0) {
     for (int id : nodeIds)

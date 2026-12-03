@@ -26,7 +26,7 @@ TARGET := $(TARGET)$(EXE)
 
 .PHONY: all clean run
 
-main: $(TARGET)
+all: $(TARGET)
 
 $(TARGET): $(SOURCES)
 	$(CXX) $(CXXFLAGS) $(SOURCES) -o $(TARGET) $(LDFLAGS)

@@ -2,5 +2,5 @@ DCC059 - Trabalho 2 - Árvore geradora com mínimo de vértices de ramificação
 
 COMPILAÇÃO (Linux):
     make clean
-    make main
+    make all
     make run
