@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string>
 
+#include "algorithms/greedy.h"
 #include "graph/graph.h"
 #include "graph/instanceReader.h"
 #include "solution/solution.h"
@@ -21,20 +22,13 @@ int main() {
     printf("Vertices: %d, Arestas: %d, Conexo: %s\n", g.getNumNodes(), g.getNumEdges(),
            g.isConnected() ? "sim" : "nao");
 
-    // Gera solução
-    Solution s(g.getNodeIds());
-    // teste
-    s.addEdge(3, 2);
-    s.addEdge(2, 0);
-    s.addEdge(0, 5);
-    s.addEdge(5, 1);
-    s.addEdge(1, 4);
+    // Gera solução com o algoritmo guloso
+    Solution s = greedyAlgorithm(g);
 
-    // Verfica solução
+    // Verifica solução
     std::string error;
     if (!verifySolution(g, s, error)) {
         printf("Solucao invalida: %s\n", error.c_str());
-        // caminho de erro
         return 1;
     }
 

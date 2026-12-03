@@ -1,16 +1,13 @@
 #include "graph/instanceReader.h"
 
-#include <filesystem>
 #include <fstream>
 #include <stdexcept>
-
-namespace fs = std::filesystem;
+#include <string>
 
 static std::string findInstancePath(const std::string& name) {
-    fs::path p(name);
-    if (p.has_parent_path())
-        return p.string();
-    return (fs::path("instances") / p).string();
+    if (name.find('/') != std::string::npos || name.find('\\') != std::string::npos)
+        return name;
+    return "instances/" + name;
 }
 
 Graph readInstance(const std::string& name) {

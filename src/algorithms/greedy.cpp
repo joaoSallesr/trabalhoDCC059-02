@@ -33,6 +33,7 @@ namespace{
         if(a.u != b.u){ //Se ainda empatar, prefere U com menor id
             return a.u < b.u;
         }
+        return a.v < b.v;
     }
 
     int chooseStartNode(const Graph& g, const std::vector<int>& nodeIds) {
@@ -57,13 +58,13 @@ Solution greedyAlgorithm(const Graph& g) {
     Solution solution(nodeIds);
 
     int n = g.getNumNodes();
-    if(n <=1 || !g.isConnected()){
+    if (n <= 1 || !g.isConnected()) {
         return solution;
     }
 
     std::unordered_map<int, int> outsideDeg;
     outsideDeg.reserve(nodeIds.size());
-    for (int id : nodeIds){
+    for (int id : nodeIds) {
         outsideDeg[id] = g.getDegree(id);
     }
 
@@ -87,13 +88,10 @@ Solution greedyAlgorithm(const Graph& g) {
     while (static_cast<int>(inTree.size()) < n) {
         candidates.clear();
 
-        std::vector<candidateEdge> candidates;
-        while(static_cast<int> (inTree.size()) < n) {
-        candidates.clear();
-
         for (int u : inTreeNodes) {
-            if (outsideDeg[u] == 0)
+            if (outsideDeg[u] == 0) {
                 continue;
+            }
 
             int degU = solution.getDegree(u);
             int priority = (degU < 2) ? 0 : (degU >= 3 ? 1 : 2);
@@ -104,12 +102,12 @@ Solution greedyAlgorithm(const Graph& g) {
                     candidates.push_back({u, v, priority, g.getDegree(v), outsideDeg[u]});
                 }
             }
-    }
+        }
 
-    if (candidates.empty())
+        if (candidates.empty()) {
             break;
+        }
 
-        // No guloso puro, escolhe sempre a melhor candidata
         auto best = std::min_element(candidates.begin(), candidates.end(), isBetterCandidate);
 
         solution.addEdge(best->u, best->v);
