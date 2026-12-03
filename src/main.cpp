@@ -2,6 +2,7 @@
 
 #include "graph/graph.h"
 #include "graph/instanceReader.h"
+#include "solution/solutionVerifier.h"
 #include "utils.h"
 
 int main() {
