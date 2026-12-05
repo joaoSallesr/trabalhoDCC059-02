@@ -21,13 +21,13 @@ Graph readInstance(const std::string& name) {
     if (!f.is_open())
         throw std::runtime_error("Não foi possível abrir " + path);
 
-    // Números de nós, número de arestas
-    int n, m;
-    f >> n >> m;
+    // Números de nós, número de arestas, extra
+    int n, m, x;
+    f >> n >> m >> x;
 
     // Cria o grafo com 'n' nós
     Graph g(false, false, false);
-    for (int i = 0; i < n; i++)
+    for (int i = 1; i <= n; i++)
         g.addNode(i);
 
     // Aresta: origem, destino
@@ -35,7 +35,7 @@ Graph readInstance(const std::string& name) {
 
     // Adiciona 'm' arestas ao grafo
     for (int i = 0; i < m; i++) {
-        f >> u >> v;
+        f >> u >> v >> x;
         g.addEdge(u, v);
     }
 

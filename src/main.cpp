@@ -7,7 +7,7 @@
 #include "graph/instanceReader.h"
 #include "solution/solution.h"
 #include "solution/solutionVerifier.h"
-#include "utils.h"
+#include "utils/seed.h"
 
 int main() {
     uint32_t seed = generateSeed();
@@ -22,8 +22,14 @@ int main() {
     printf("Vertices: %d, Arestas: %d, Conexo: %s\n", g.getNumNodes(), g.getNumEdges(),
            g.isConnected() ? "sim" : "nao");
 
-    // Gera solução com o algoritmo guloso
-    Solution s = greedyAlgorithm(g);
+    // Gera solução
+    Solution s(g.getNodeIds());
+    // teste
+    s.addEdge(4, 3);
+    s.addEdge(3, 1);
+    s.addEdge(1, 6);
+    s.addEdge(6, 2);
+    s.addEdge(2, 5);
 
     // Verifica solução
     std::string error;
