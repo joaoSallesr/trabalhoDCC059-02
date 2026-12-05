@@ -5,38 +5,42 @@
 #include <unordered_set>
 #include <vector>
 
-namespace{
+namespace {
 
-    struct candidateEdge{
-        int u;              //vertice já presente em T
-        int v;              //vertice ainda não presente em T
-        int priority;       // 0: degT(u) < 2 | 1: degT(u) >= 3 | 2: degT(u) == 2
-        int degGV;          // grau de v no grafo original G
-        int outsideDegU;    // quantos vizinhos de u ainda estao fora de T
-    };
+struct candidateEdge {
+    int u;           // vertice já presente em T
+    int v;           // vertice ainda não presente em T
+    int priority;    // 0: degT(u) < 2 | 1: degT(u) >= 3 | 2: degT(u) == 2
+    int degGV;       // grau de v no grafo original G
+    int outsideDegU; // quantos vizinhos de u ainda estao fora de T
+};
 
-    bool isBetterCandidate(const candidateEdge& a, const candidateEdge& b){
-        if(a.priority != b.priority){
-            return a.priority < b.priority;
-        }
-
-        if(a.priority == 2){ //Cria ramificações em U: prefere U com mais vizinhos fora de T
-            if(a.outsideDegU != b.outsideDegU){
-                return a.outsideDegU > b.outsideDegU;
-            }
-        } else {
-            if(a.degGV != b.degGV){ //Custo 0 de ramuficações: prefere V mais restritivo, com menor grau em G
-                return a.degGV < b.degGV;
-            }
-        }
-
-        if(a.u != b.u){ //Se ainda empatar, prefere U com menor id
-            return a.u < b.u;
-        }
-        return a.v < b.v;
+bool isBetterCandidate(const candidateEdge& a, const candidateEdge& b) {
+    if (a.priority != b.priority) {
+        return a.priority < b.priority;
     }
 
-    int chooseStartNode(const Graph& g, const std::vector<int>& nodeIds) {
+    // Cria ramificações em U: prefere U com mais vizinhos fora de T
+    if (a.priority == 2) {
+        if (a.outsideDegU != b.outsideDegU) {
+            return a.outsideDegU > b.outsideDegU;
+        }
+    } else {
+        // Custo 0 de ramificações: prefere V mais restritivo, com menor grau em G
+        if (a.degGV != b.degGV) {
+            return a.degGV < b.degGV;
+        }
+    }
+
+    // Se ainda empatar, prefere U com menor id
+    if (a.u != b.u) {
+        return a.u < b.u;
+    }
+
+    return a.v < b.v;
+}
+
+int chooseStartNode(const Graph& g, const std::vector<int>& nodeIds) {
     int bestNode = nodeIds[0];
     int minDegree = g.getDegree(bestNode);
 
@@ -51,7 +55,7 @@ namespace{
 
     return bestNode;
 }
-}
+} // namespace
 
 Solution greedyAlgorithm(const Graph& g) {
     std::vector<int> nodeIds = g.getNodeIds();
