@@ -23,13 +23,7 @@ int main() {
            g.isConnected() ? "sim" : "nao");
 
     // Gera solução
-    Solution s(g.getNodeIds());
-    // teste
-    s.addEdge(4, 3);
-    s.addEdge(3, 1);
-    s.addEdge(1, 6);
-    s.addEdge(6, 2);
-    s.addEdge(2, 5);
+    Solution s = greedyAlgorithm(g);
 
     // Verifica solução
     std::string error;
@@ -40,7 +34,7 @@ int main() {
 
     // Printa a solução no solution.txt
     s.printSolution();
-    
+
     printf("Vertices de ramificacao: %d\n", s.getNumBranchNodes());
 
     return 0;
