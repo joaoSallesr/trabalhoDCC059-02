@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string>
 
+#include "algorithms/greedy.h"
 #include "graph/graph.h"
 #include "graph/instanceReader.h"
 #include "solution/solution.h"
@@ -30,16 +31,17 @@ int main() {
     s.addEdge(6, 2);
     s.addEdge(2, 5);
 
-    // Verfica solução
+    // Verifica solução
     std::string error;
     if (!verifySolution(g, s, error)) {
         printf("Solucao invalida: %s\n", error.c_str());
-        // caminho de erro
         return 1;
     }
 
     // Printa a solução no solution.txt
     s.printSolution();
+    
+    printf("Vertices de ramificacao: %d\n", s.getNumBranchNodes());
 
     return 0;
 }
