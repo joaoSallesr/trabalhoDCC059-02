@@ -1,41 +1,155 @@
-#include <random>
 #include <stdio.h>
+
+#include <algorithm>
+#include <chrono>
+#include <filesystem>
+#include <random>
 #include <string>
+#include <vector>
 
 #include "algorithms/greedy.h"
+#include "algorithms/randomizedGreedy.h"
 #include "graph/graph.h"
 #include "graph/instanceReader.h"
 #include "solution/solution.h"
 #include "solution/solutionVerifier.h"
+#include "utils/options.h"
 #include "utils/seed.h"
 
-int main() {
-    uint32_t seed = generateSeed();
+namespace fs = std::filesystem;
 
-    printf("Generating random seed\n");
-    printf("Seed: %u\n", seed);
+namespace {
+// Lista os arquivos de instância
+std::vector<std::string> listInstances(const std::string& path) {
+    std::vector<std::string> files;
+
+    if (fs::is_directory(path)) {
+        for (const auto& entry : fs::recursive_directory_iterator(path))
+            if (entry.is_regular_file() && entry.path().extension() == ".txt")
+                files.push_back(entry.path().string());
+        std::sort(files.begin(), files.end());
+    } else {
+        files.push_back(path);
+    }
+
+    return files;
+}
+
+// Executa o algoritmo e verifica a solução
+bool runOnce(const Graph& g, const std::string& instanceName, const Options& opt, double alpha,
+             uint32_t seed, int& branchNodes, double& seconds) {
     std::mt19937 gen(seed);
 
-    // Gera grafo
-    Graph g = readInstance("instance1.txt");
-    g.printGraph();
-    printf("Vertices: %d, Arestas: %d, Conexo: %s\n", g.getNumNodes(), g.getNumEdges(),
-           g.isConnected() ? "sim" : "nao");
+    auto start = std::chrono::steady_clock::now();
+    Solution s = (opt.algorithm == "guloso")
+                     ? greedyAlgorithm(g)
+                     : randomizedGreedyAlgorithm(g, alpha, opt.iterations, gen);
+    seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
-    // Gera solução
-    Solution s = greedyAlgorithm(g);
-
-    // Verifica solução
     std::string error;
     if (!verifySolution(g, s, error)) {
-        printf("Solucao invalida: %s\n", error.c_str());
+        fprintf(stderr, "[%s] solucao invalida (alpha=%g, seed=%u): %s\n", instanceName.c_str(),
+                alpha, seed, error.c_str());
+        return false;
+    }
+
+    branchNodes = s.getNumBranchNodes();
+
+    if (opt.saveSolution)
+        s.printSolution();
+
+    return true;
+}
+
+// Roda as execuções de uma instância para um alpha e imprime o resumo
+int runGroup(const Graph& g, const std::string& instanceName, const Options& opt, double alpha,
+             uint32_t baseSeed) {
+    int runs = (opt.algorithm == "guloso") ? 1 : opt.runs;
+
+    int failures = 0, okRuns = 0, best = 0;
+    double sumBranch = 0.0, sumSeconds = 0.0;
+
+    for (int r = 1; r <= runs; r++) {
+        uint32_t seed = baseSeed + static_cast<uint32_t>(r - 1);
+        int branchNodes = 0;
+        double seconds = 0.0;
+
+        try {
+            if (!runOnce(g, instanceName, opt, alpha, seed, branchNodes, seconds)) {
+                failures++;
+                continue;
+            }
+        } catch (const std::exception& e) {
+            fprintf(stderr, "[%s] erro na execucao %d: %s\n", instanceName.c_str(), r, e.what());
+            failures++;
+            continue;
+        }
+
+        best = (okRuns == 0) ? branchNodes : std::min(best, branchNodes);
+        sumBranch += branchNodes;
+        sumSeconds += seconds;
+        okRuns++;
+    }
+
+    if (okRuns > 0) {
+        if (opt.algorithm == "guloso")
+            printf("%-32s %-11s melhor=%d tempo=%.4fs\n", instanceName.c_str(),
+                   opt.algorithm.c_str(), best, sumSeconds);
+        else
+            printf("%-32s %-11s alpha=%-6g melhor=%d media=%.2f tempo_medio=%.4fs\n",
+                   instanceName.c_str(), opt.algorithm.c_str(), alpha, best, sumBranch / okRuns,
+                   sumSeconds / okRuns);
+    }
+
+    return failures;
+}
+
+} // namespace
+
+int main(int argc, char* argv[]) {
+    Options opt;
+    ParseStatus status = parseOptions(argc, argv, opt);
+    if (status == ParseStatus::Help)
+        return 0;
+    if (status == ParseStatus::Error)
+        return 1;
+
+    if (opt.algorithm == "reativo") {
         return 1;
     }
 
-    // Printa a solução no solution.txt
-    s.printSolution();
+    uint32_t baseSeed = opt.hasSeed ? opt.seed : generateSeed();
+    printf("Seed base: %u\n", baseSeed);
 
-    printf("Vertices de ramificacao: %d\n", s.getNumBranchNodes());
+    std::vector<std::string> files = listInstances(opt.instance);
 
-    return 0;
+    std::vector<double> alphas =
+        (opt.algorithm == "guloso") ? std::vector<double>{0.0} : opt.alphas;
+
+    int failures = 0, skipped = 0;
+
+    for (const std::string& file : files) {
+        std::string name = fs::path(file).filename().string();
+
+        try {
+            Graph g = readInstance(file);
+
+            if (!g.isConnected()) {
+                fprintf(stderr, "[%s] grafo desconexo, instancia ignorada\n", name.c_str());
+                skipped++;
+                continue;
+            }
+
+            for (double alpha : alphas)
+                failures += runGroup(g, name, opt, alpha, baseSeed);
+        } catch (const std::exception& e) {
+            fprintf(stderr, "[%s] erro: %s\n", name.c_str(), e.what());
+            failures++;
+        }
+    }
+
+    printf("\nInstancias: %zu | ignoradas: %d | execucoes com falha: %d\n", files.size(), skipped,
+           failures);
+
+    return failures > 0 ? 1 : 0;
 }
