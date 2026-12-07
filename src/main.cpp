@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
+#include <optional>
 #include <random>
 #include <string>
 #include <vector>
@@ -38,7 +39,8 @@ std::vector<std::string> listInstances(const std::string& path) {
 
 // Executa o algoritmo e verifica a solução
 bool runOnce(const Graph& g, const std::string& instanceName, const Options& opt, double alpha,
-             uint32_t seed, int run, const CsvWriter& csv, int& branchNodes, double& seconds) {
+             uint32_t seed, int run, const CsvWriter& csv, int& branchNodes, double& seconds,
+             std::optional<Solution>& bestSolution) {
     bool isGreedy = (opt.algorithm == "guloso");
     std::mt19937 gen(seed);
 
@@ -70,15 +72,16 @@ bool runOnce(const Graph& g, const std::string& instanceName, const Options& opt
     }
     csv.write(row);
 
-    if (opt.saveSolution)
-        s.printSolution();
+    // Guarda a melhor solução para gravar
+    if (!bestSolution.has_value() || branchNodes < bestSolution->getNumBranchNodes())
+        bestSolution = s;
 
     return true;
 }
 
 // Roda as execuções de uma instância para um alpha e imprime o resumo
 int runGroup(const Graph& g, const std::string& instanceName, const Options& opt, double alpha,
-             uint32_t baseSeed, const CsvWriter& csv) {
+             uint32_t baseSeed, const CsvWriter& csv, std::optional<Solution>& bestSolution) {
     int runs = (opt.algorithm == "guloso") ? 1 : opt.runs;
 
     int failures = 0, okRuns = 0, best = 0;
@@ -90,7 +93,8 @@ int runGroup(const Graph& g, const std::string& instanceName, const Options& opt
         double seconds = 0.0;
 
         try {
-            if (!runOnce(g, instanceName, opt, alpha, seed, r, csv, branchNodes, seconds)) {
+            if (!runOnce(g, instanceName, opt, alpha, seed, r, csv, branchNodes, seconds,
+                         bestSolution)) {
                 failures++;
                 continue;
             }
@@ -158,8 +162,14 @@ int main(int argc, char* argv[]) {
                 continue;
             }
 
+            // Melhor solução entre todas as execuções
+            std::optional<Solution> bestSolution;
+
             for (double alpha : alphas)
-                failures += runGroup(g, name, opt, alpha, baseSeed, csv);
+                failures += runGroup(g, name, opt, alpha, baseSeed, csv, bestSolution);
+
+            if (opt.saveSolution && bestSolution.has_value())
+                bestSolution->printSolution();
         } catch (const std::exception& e) {
             fprintf(stderr, "[%s] erro: %s\n", name.c_str(), e.what());
             failures++;

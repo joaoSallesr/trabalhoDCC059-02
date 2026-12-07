@@ -2,10 +2,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-#include <stdexcept>
 
 namespace {
 
@@ -58,7 +58,7 @@ int chooseStartNode(const Graph& g, const std::vector<int>& nodeIds) {
     return bestNode;
 }
 
-}
+} // namespace
 
 // Constrói uma única árvore geradora randomizada
 Solution randomizedConstruction(const Graph& g, double alpha, std::mt19937& gen) {
@@ -124,9 +124,7 @@ Solution randomizedConstruction(const Graph& g, double alpha, std::mt19937& gen)
                 int v = edge.getDestination();
 
                 if (inTree.count(v) == 0) {
-                    candidates.push_back({
-                        u, v, priority, g.getDegree(v), outsideDeg[u]
-                    });
+                    candidates.push_back({u, v, priority, g.getDegree(v), outsideDeg[u]});
                 }
             }
         }
@@ -139,9 +137,7 @@ Solution randomizedConstruction(const Graph& g, double alpha, std::mt19937& gen)
         std::sort(candidates.begin(), candidates.end(), isBetterCandidate);
 
         // Calcula o tamanho da lista restrita de candidatos (LRC).
-        int k = std::max(1, static_cast<int>(
-            std::ceil(alpha * candidates.size())
-        ));
+        int k = std::max(1, static_cast<int>(std::ceil(alpha * candidates.size())));
 
         // Sorteia uma aresta entre os k primeiros candidatos
         std::uniform_int_distribution<int> dist(0, k - 1);
