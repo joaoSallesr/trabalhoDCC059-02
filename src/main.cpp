@@ -10,6 +10,7 @@
 
 #include "algorithms/greedy.h"
 #include "algorithms/randomizedGreedy.h"
+#include "algorithms/reactiveGreedy.h"
 #include "graph/graph.h"
 #include "graph/instanceReader.h"
 #include "solution/solution.h"
@@ -42,11 +43,18 @@ bool runOnce(const Graph& g, const std::string& instanceName, const Options& opt
              uint32_t seed, int run, const CsvWriter& csv, int& branchNodes, double& seconds,
              std::optional<Solution>& bestSolution) {
     bool isGreedy = (opt.algorithm == "guloso");
+    bool isReactive = (opt.algorithm == "reativo");
     std::mt19937 gen(seed);
 
     auto start = std::chrono::steady_clock::now();
-    Solution s =
-        isGreedy ? greedyAlgorithm(g) : randomizedGreedyAlgorithm(g, alpha, opt.iterations, gen);
+    std::optional<Solution> result;
+    if (isGreedy)
+        result = greedyAlgorithm(g);
+    else if (isReactive)
+        result = reactiveGreedyAlgorithm(g, opt.alphas, opt.iterations, opt.block, gen).best;
+    else
+        result = randomizedGreedyAlgorithm(g, alpha, opt.iterations, gen);
+    Solution s = *result;
     seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
     std::string error;
@@ -66,7 +74,11 @@ bool runOnce(const Graph& g, const std::string& instanceName, const Options& opt
     row.seconds = seconds;
     row.branchNodes = branchNodes;
     if (!isGreedy) {
-        row.alpha = alpha;
+        // No reativo há vários alphas, então a coluna alpha fica vazia
+        if (!isReactive)
+            row.alpha = alpha;
+        else
+            row.block = opt.block;
         row.iterations = opt.iterations;
         row.seed = seed;
     }
@@ -114,6 +126,10 @@ int runGroup(const Graph& g, const std::string& instanceName, const Options& opt
         if (opt.algorithm == "guloso")
             printf("%-32s %-11s melhor=%d tempo=%.4fs\n", instanceName.c_str(),
                    opt.algorithm.c_str(), best, sumSeconds);
+        else if (opt.algorithm == "reativo")
+            printf("%-32s %-11s melhor=%d media=%.2f tempo_medio=%.4fs\n",
+                   instanceName.c_str(), opt.algorithm.c_str(), best, sumBranch / okRuns,
+                   sumSeconds / okRuns);
         else
             printf("%-32s %-11s alpha=%-6g melhor=%d media=%.2f tempo_medio=%.4fs\n",
                    instanceName.c_str(), opt.algorithm.c_str(), alpha, best, sumBranch / okRuns,
@@ -133,20 +149,16 @@ int main(int argc, char* argv[]) {
     if (status == ParseStatus::Error)
         return 1;
 
-    // TEMPORARIO ====================================================
-    if (opt.algorithm == "reativo") {
-        return 1;
-    }
-
     uint32_t baseSeed = opt.hasSeed ? opt.seed : generateSeed();
     printf("Seed base: %u\n", baseSeed);
 
     CsvWriter csv(opt.csv);
     std::vector<std::string> files = listInstances(opt.instance);
 
-    // Guloso ignora alpha
-    std::vector<double> alphas =
-        (opt.algorithm == "guloso") ? std::vector<double>{0.0} : opt.alphas;
+    // Guloso ignora alpha; o reativo recebe a lista inteira de alphas de uma vez
+    std::vector<double> alphas = (opt.algorithm == "guloso" || opt.algorithm == "reativo")
+                                     ? std::vector<double>{0.0}
+                                     : opt.alphas;
 
     int failures = 0, skipped = 0;
 
