@@ -2,11 +2,13 @@
 # Uso: ./rodar_experimentos.sh <algoritmo> <alphas> <iter> <execucoes> <seed> [jobs]
 # Ex.: ./rodar_experimentos.sh randomizado 0.05,0.1,0.3 30 10 1000 8
 #
-# Variável opcional: INSTANCES_DIR (padrão: instances)
+# Reativo: ./rodar_experimentos.sh reativo 0.01,0.03,0.05 300 10 1000 8   (com BLOCK=40, padrão 40)
+#
+# Variáveis opcionais: INSTANCES_DIR (padrão: instances), BLOCK (tamanho do bloco do reativo, padrão 40)
 # Saída: results_<algoritmo>.csv (CSVs parciais ficam em results/<algoritmo>/)
 
 if [ $# -lt 5 ]; then
-    sed -n '2,8p' "$0"
+    sed -n '2,9p' "$0"
     exit 1
 fi
 
@@ -15,18 +17,19 @@ ALPHAS=$2
 ITER=$3
 RUNS=$4
 SEED=$5
-JOBS=${6:-$(nproc)}
+JOBS=${6:-$(nproc 2>/dev/null || sysctl -n hw.ncpu)}
 DIR=${INSTANCES_DIR:-instances}
+BLOCK=${BLOCK:-40}
 OUT=results/$ALG
 
 rm -rf "$OUT" "results_$ALG.csv"
 mkdir -p "$OUT"
 
 # Instâncias maiores primeiro, para equilibrar a carga entre os processos
-find "$DIR" -name 'Spd_*.txt' -printf '%s %p\n' | sort -rn | cut -d' ' -f2- |
+find "$DIR" -name 'Spd_*.txt' -exec ls -S {} + |
     xargs -P "$JOBS" -I{} sh -c \
-        './main --instancia "$1" --algoritmo "$2" --alpha "$3" --iter "$4" --execucoes "$5" --seed "$6" --csv "$7/$(basename "$1" .txt).csv" > /dev/null' \
-        _ {} "$ALG" "$ALPHAS" "$ITER" "$RUNS" "$SEED" "$OUT"
+        './main --instancia "$1" --algoritmo "$2" --alpha "$3" --iter "$4" --execucoes "$5" --seed "$6" --bloco "$8" --csv "$7/$(basename "$1" .txt).csv" > /dev/null' \
+        _ {} "$ALG" "$ALPHAS" "$ITER" "$RUNS" "$SEED" "$OUT" "$BLOCK"
 
 # Junta os CSVs parciais mantendo um único cabeçalho
 FIRST=$(ls "$OUT"/*.csv 2>/dev/null | head -1)
