@@ -1,6 +1,6 @@
 #!/bin/bash
 # Uso: ./rodar_experimentos.sh <algoritmo> <alphas> <iter> <execucoes> <seed> [jobs]
-# Ex.: ./rodar_experimentos.sh randomizado 0.01,0.03,0.05 30 10 1000 8
+# Ex.: ./rodar_experimentos.sh randomizado 0.05,0.1,0.3 30 10 1000 8
 #
 # Variável opcional: INSTANCES_DIR (padrão: instances)
 # Saída: results_<algoritmo>.csv (CSVs parciais ficam em results/<algoritmo>/)

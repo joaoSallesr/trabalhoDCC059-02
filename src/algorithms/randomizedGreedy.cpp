@@ -136,8 +136,15 @@ Solution randomizedConstruction(const Graph& g, double alpha, std::mt19937& gen)
         // Ordena os candidatos pelo critério guloso
         std::sort(candidates.begin(), candidates.end(), isBetterCandidate);
 
-        // Calcula o tamanho da lista restrita de candidatos (LRC).
-        int k = std::max(1, static_cast<int>(std::ceil(alpha * candidates.size())));
+        // Conta os candidatos da melhor prioridade (mesmo custo em ramificações),
+        // para que o sorteio nunca escolha uma aresta pior que a melhor disponível
+        int bestClassSize = 0;
+        while (bestClassSize < static_cast<int>(candidates.size()) &&
+               candidates[bestClassSize].priority == candidates[0].priority)
+            bestClassSize++;
+
+        // Calcula o tamanho da lista restrita de candidatos (LRC) dentro dessa prioridade
+        int k = std::max(1, static_cast<int>(std::ceil(alpha * bestClassSize)));
 
         // Sorteia uma aresta entre os k primeiros candidatos
         std::uniform_int_distribution<int> dist(0, k - 1);

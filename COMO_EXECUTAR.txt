@@ -50,10 +50,10 @@ DCC059 - Trabalho 2 - Árvore geradora com mínimo de vértices de ramificação
     ./main --instancia instances/test/test1.txt --algoritmo randomizado --alpha 0.05 --iter 30
 
 3.6 Randomizado em todas as instâncias de uma pasta, com CSV próprio
-    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo randomizado --alpha 0.01,0.03,0.05 --iter 30 --execucoes 10 --seed 1000 --csv resultados_rand.csv
+    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo randomizado --alpha 0.05,0.1,0.3 --iter 30 --execucoes 10 --seed 1000 --csv resultados_rand.csv
 
-3.7 Reativo: 300 construções, blocos de 40, 3 alphas, 10 execuções
-    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo reativo --alpha 0.01,0.03,0.05 --iter 300 --bloco 40 --execucoes 10 --seed 1000
+3.7 Reativo: 300 construções, blocos de 40, 5 alphas, 10 execuções
+    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo reativo --alpha 0.05,0.1,0.2,0.3,0.5 --iter 300 --bloco 40 --execucoes 10 --seed 1000
 
 =====================================================================
 4. EXPERIMENTOS (Linux)
@@ -62,12 +62,12 @@ DCC059 - Trabalho 2 - Árvore geradora com mínimo de vértices de ramificação
     ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo guloso --csv results.csv
     ./main --instancia instances/Spd_Inst_Rid_Final2_500-1000 --algoritmo guloso --csv results.csv
 
-    # Randomizado: {a = (0.01, 0.03, 0.05) / iter = 30 / exec = 10 / seed = 1000}
-    ./rodar_experimentos.sh randomizado 0.01,0.03,0.05 30 10 1000 8
+    # Randomizado: {a = (0.05, 0.1, 0.3) / iter = 30 / exec = 10 / seed = 1000}
+    ./rodar_experimentos.sh randomizado 0.05,0.1,0.3 30 10 1000 8
 
     # Randomizado (sem script):
-    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo randomizado --alpha 0.01,0.03,0.05 --iter 30 --execucoes 10 --seed 1000 --csv results.csv
-    ./main --instancia instances/Spd_Inst_Rid_Final2_500-1000 --algoritmo randomizado --alpha 0.01,0.03,0.05 --iter 30 --execucoes 10 --seed 1000 --csv results.csv
+    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo randomizado --alpha 0.05,0.1,0.3 --iter 30 --execucoes 10 --seed 1000 --csv results.csv
+    ./main --instancia instances/Spd_Inst_Rid_Final2_500-1000 --algoritmo randomizado --alpha 0.05,0.1,0.3 --iter 30 --execucoes 10 --seed 1000 --csv results.csv
 
 =====================================================================
 5. RESULTADOS
