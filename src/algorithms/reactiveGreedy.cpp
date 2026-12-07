@@ -1,10 +1,15 @@
 #include "algorithms/reactiveGreedy.h"
 
+#include <cmath>
 #include <stdexcept>
 
 #include "algorithms/randomizedGreedy.h"
 
 namespace {
+
+// Expoente de amplificação (delta): as médias dos alphas são muito próximas,
+// então sem ele as probabilidades praticamente não se alteram
+constexpr double DELTA = 50.0;
 
 // Sorteia o índice de um alpha por roleta, de acordo com as probabilidades atuais.
 size_t drawAlphaIndex(const std::vector<double>& probabilities, std::mt19937& gen) {
@@ -29,7 +34,7 @@ void updateProbabilities(std::vector<double>& probabilities, const std::vector<i
 
     for (size_t i = 0; i < probabilities.size(); i++) {
         double mean = timesUsed[i] > 0 ? sumPerAlpha[i] / timesUsed[i] : overallMean;
-        quality[i] = (bestValue + 1.0) / (mean + 1.0);
+        quality[i] = std::pow((bestValue + 1.0) / (mean + 1.0), DELTA);
         total += quality[i];
     }
 
