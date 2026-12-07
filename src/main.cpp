@@ -48,11 +48,15 @@ bool runOnce(const Graph& g, const std::string& instanceName, const Options& opt
 
     auto start = std::chrono::steady_clock::now();
     std::optional<Solution> result;
+    std::optional<double> bestAlpha;
     if (isGreedy)
         result = greedyAlgorithm(g);
-    else if (isReactive)
-        result = reactiveGreedyAlgorithm(g, opt.alphas, opt.iterations, opt.block, gen).best;
-    else
+    else if (isReactive) {
+        ReactiveResult reactive =
+            reactiveGreedyAlgorithm(g, opt.alphas, opt.iterations, opt.block, gen);
+        result = reactive.best;
+        bestAlpha = reactive.bestAlpha;
+    } else
         result = randomizedGreedyAlgorithm(g, alpha, opt.iterations, gen);
     Solution s = *result;
     seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
@@ -77,8 +81,10 @@ bool runOnce(const Graph& g, const std::string& instanceName, const Options& opt
         // No reativo há vários alphas, então a coluna alpha fica vazia
         if (!isReactive)
             row.alpha = alpha;
-        else
+        else {
             row.block = opt.block;
+            row.bestAlpha = bestAlpha;
+        }
         row.iterations = opt.iterations;
         row.seed = seed;
     }
@@ -127,9 +133,8 @@ int runGroup(const Graph& g, const std::string& instanceName, const Options& opt
             printf("%-32s %-11s melhor=%d tempo=%.4fs\n", instanceName.c_str(),
                    opt.algorithm.c_str(), best, sumSeconds);
         else if (opt.algorithm == "reativo")
-            printf("%-32s %-11s melhor=%d media=%.2f tempo_medio=%.4fs\n",
-                   instanceName.c_str(), opt.algorithm.c_str(), best, sumBranch / okRuns,
-                   sumSeconds / okRuns);
+            printf("%-32s %-11s melhor=%d media=%.2f tempo_medio=%.4fs\n", instanceName.c_str(),
+                   opt.algorithm.c_str(), best, sumBranch / okRuns, sumSeconds / okRuns);
         else
             printf("%-32s %-11s alpha=%-6g melhor=%d media=%.2f tempo_medio=%.4fs\n",
                    instanceName.c_str(), opt.algorithm.c_str(), alpha, best, sumBranch / okRuns,

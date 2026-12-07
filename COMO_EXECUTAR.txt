@@ -106,6 +106,6 @@ DCC059 - Trabalho 2 - Árvore geradora com mínimo de vértices de ramificação
 6. RESULTADOS
 =====================================================================
     Cada execução acrescenta uma linha ao CSV (só entram soluções aprovadas pelo verificador):
-    data_hora,instancia,algoritmo,alpha,iteracoes,bloco,semente,execucao,tempo_s,ramificacoes
+    data_hora,instancia,algoritmo,alpha,iteracoes,bloco,semente,execucao,tempo_s,ramificacoes,melhor_alpha
 
     No console, cada instância/alpha imprime a melhor solução e a média das execuções.

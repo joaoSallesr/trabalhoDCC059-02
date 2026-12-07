@@ -81,7 +81,7 @@ void printUsage() {
            "  --ajuda                 mostra esta mensagem\n"
            "\n"
            "Exemplos:\n"
-           "  ./main --instancia instances/test/test.txt --algoritmo guloso\n"
+           "  ./main --instancia instances/test/test1.txt --algoritmo guloso\n"
            "  ./main --instancia instances --algoritmo randomizado --alpha 0.05,0.1,0.3 \\\n"
            "         --iter 30 --execucoes 10 --seed 1000\n");
 }

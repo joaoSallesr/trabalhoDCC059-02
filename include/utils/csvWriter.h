@@ -15,6 +15,7 @@ struct CsvRow {
     int run = 1;
     double seconds = 0.0;
     int branchNodes = 0;
+    std::optional<double> bestAlpha; // reativo: alpha que gerou a melhor solução
 };
 
 class CsvWriter {
