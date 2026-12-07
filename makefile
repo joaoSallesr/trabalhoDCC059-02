@@ -27,7 +27,7 @@ endif
 
 TARGET := $(TARGET)$(EXE)
 
-.PHONY: all clean run
+.PHONY: all clean
 
 all: $(TARGET)
 
@@ -40,6 +40,3 @@ ifeq ($(OS),Windows_NT)
 else
 	$(RM) $(TARGET)
 endif
-
-run: all
-	./$(TARGET)

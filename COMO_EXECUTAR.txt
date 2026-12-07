@@ -1,32 +1,78 @@
 DCC059 - Trabalho 2 - Árvore geradora com mínimo de vértices de ramificação
 
-COMPILAÇÃO (Linux):
+=====================================================================
+1. COMPILAÇÃO (Linux)
+=====================================================================
     make clean
     make all
 
-USO:
+=====================================================================
+2. USO GERAL
+=====================================================================
     ./main --instancia <arquivo|pasta> --algoritmo <guloso|randomizado|reativo> [opções]
 
-OPÇÕES:
-    --instancia  <caminho>   arquivo de instância ou pasta (percorre todos os .txt)
-    --algoritmo  <nome>      guloso | randomizado | reativo
-    --alpha      <a[,b,...]> valores de alpha (randomizado: um conjunto de execuções por alpha)
-    --iter       <n>         número de construções por execução
-    --bloco      <n>         tamanho do bloco (reativo)
-    --execucoes  <n>         execuções por instância e alpha (padrão 1); a execução r usa a
-                             semente (base + r - 1)
-    --seed       <n>         semente base (padrão: gerada por data/hora e impressa)
-    --csv        <arquivo>   arquivo de resultados (padrão results.csv)
-    --solucao                grava a solução em solution.txt (para uma única instância)
-    --ajuda                  mostra o uso
+    --instancia  <caminho>    arquivo de instância ou pasta (percorre todos os .txt)
+    --algoritmo  <nome>       guloso | randomizado | reativo
+    --alpha      <a[,b,...]>  valores de alpha, separados por vírgula
+                              (randomizado: um conjunto de execuções para cada alpha;
+                               reativo: conjunto de alphas usado pelo algoritmo)
+    --iter       <n>          número de construções por execução
+    --bloco      <n>          tamanho do bloco (reativo)
+    --execucoes  <n>          execuções por instância e alpha (padrão 1);
+                              a execução r usa a semente (base + r - 1)
+    --seed       <n>          semente base (padrão: gerada por data/hora e impressa)
+    --csv        <arquivo>    arquivo de resultados (padrão results.csv)
+    --solucao                 grava a solução em solution.txt (para uma única instância)
+    --ajuda                   mostra o uso
 
-EXEMPLOS:
-    # Guloso em uma instância
-    ./main --instancia instances/instance1.txt --algoritmo guloso
+    Parâmetros por algoritmo:
+        guloso       --instancia
+        randomizado  --instancia --alpha --iter           (opcionais: --execucoes --seed)
+        reativo      --instancia --alpha --iter --bloco   (opcionais: --execucoes --seed)
 
-    # Randomizado: 3 valores de alpha, 30 construções, 10 execuções, semente base 1000
-    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo randomizado --alpha 0.01,0.03,0.05 --iter 30 --execucoes 10 --seed 1000
+=====================================================================
+3. EXEMPLOS
+=====================================================================
+3.1 Mostrar a ajuda
+    ./main --ajuda
 
-RESULTADOS:
+3.2 Guloso em uma instância
+    ./main --instancia instances/test/test1.txt --algoritmo guloso
+
+3.3 Guloso em todas as instâncias de uma pasta
+    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo guloso
+    ./main --instancia instances/Spd_Inst_Rid_Final2_500-1000 --algoritmo guloso
+
+3.4 Guloso, gravando a solução em solution.txt
+    ./main --instancia instances/test/test1.txt --algoritmo guloso --solucao
+
+3.5 Randomizado, um único alpha, uma execução
+    ./main --instancia instances/test/test1.txt --algoritmo randomizado --alpha 0.05 --iter 30
+
+3.6 Randomizado em todas as instâncias de uma pasta, com CSV próprio
+    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo randomizado --alpha 0.01,0.03,0.05 --iter 30 --execucoes 10 --seed 1000 --csv resultados_rand.csv
+
+3.7 Reativo: 300 construções, blocos de 40, 3 alphas, 10 execuções
+    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo reativo --alpha 0.01,0.03,0.05 --iter 300 --bloco 40 --execucoes 10 --seed 1000
+
+=====================================================================
+4. EXPERIMENTOS (Linux)
+=====================================================================
+    # Guloso:
+    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo guloso --csv results.csv
+    ./main --instancia instances/Spd_Inst_Rid_Final2_500-1000 --algoritmo guloso --csv results.csv
+
+    # Randomizado: {a = (0.01, 0.03, 0.05) / iter = 30 / exec = 10 / seed = 1000}
+    ./rodar_experimentos.sh randomizado 0.01,0.03,0.05 30 10 1000 8
+
+    # Randomizado (sem script):
+    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo randomizado --alpha 0.01,0.03,0.05 --iter 30 --execucoes 10 --seed 1000 --csv results.csv
+    ./main --instancia instances/Spd_Inst_Rid_Final2_500-1000 --algoritmo randomizado --alpha 0.01,0.03,0.05 --iter 30 --execucoes 10 --seed 1000 --csv results.csv
+
+=====================================================================
+5. RESULTADOS
+=====================================================================
     Cada execução acrescenta uma linha ao CSV (só entram soluções aprovadas pelo verificador):
     data_hora,instancia,algoritmo,alpha,iteracoes,bloco,semente,execucao,tempo_s,ramificacoes
+
+    No console, cada instância/alpha imprime a melhor solução e a média das execuções.
