@@ -13,6 +13,7 @@
 #include "graph/instanceReader.h"
 #include "solution/solution.h"
 #include "solution/solutionVerifier.h"
+#include "utils/csvWriter.h"
 #include "utils/options.h"
 #include "utils/seed.h"
 
@@ -37,13 +38,13 @@ std::vector<std::string> listInstances(const std::string& path) {
 
 // Executa o algoritmo e verifica a solução
 bool runOnce(const Graph& g, const std::string& instanceName, const Options& opt, double alpha,
-             uint32_t seed, int& branchNodes, double& seconds) {
+             uint32_t seed, int run, const CsvWriter& csv, int& branchNodes, double& seconds) {
+    bool isGreedy = (opt.algorithm == "guloso");
     std::mt19937 gen(seed);
 
     auto start = std::chrono::steady_clock::now();
-    Solution s = (opt.algorithm == "guloso")
-                     ? greedyAlgorithm(g)
-                     : randomizedGreedyAlgorithm(g, alpha, opt.iterations, gen);
+    Solution s =
+        isGreedy ? greedyAlgorithm(g) : randomizedGreedyAlgorithm(g, alpha, opt.iterations, gen);
     seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
     std::string error;
@@ -55,6 +56,20 @@ bool runOnce(const Graph& g, const std::string& instanceName, const Options& opt
 
     branchNodes = s.getNumBranchNodes();
 
+    CsvRow row;
+    row.datetime = currentDatetime();
+    row.instance = instanceName;
+    row.algorithm = opt.algorithm;
+    row.run = run;
+    row.seconds = seconds;
+    row.branchNodes = branchNodes;
+    if (!isGreedy) {
+        row.alpha = alpha;
+        row.iterations = opt.iterations;
+        row.seed = seed;
+    }
+    csv.write(row);
+
     if (opt.saveSolution)
         s.printSolution();
 
@@ -63,7 +78,7 @@ bool runOnce(const Graph& g, const std::string& instanceName, const Options& opt
 
 // Roda as execuções de uma instância para um alpha e imprime o resumo
 int runGroup(const Graph& g, const std::string& instanceName, const Options& opt, double alpha,
-             uint32_t baseSeed) {
+             uint32_t baseSeed, const CsvWriter& csv) {
     int runs = (opt.algorithm == "guloso") ? 1 : opt.runs;
 
     int failures = 0, okRuns = 0, best = 0;
@@ -75,7 +90,7 @@ int runGroup(const Graph& g, const std::string& instanceName, const Options& opt
         double seconds = 0.0;
 
         try {
-            if (!runOnce(g, instanceName, opt, alpha, seed, branchNodes, seconds)) {
+            if (!runOnce(g, instanceName, opt, alpha, seed, r, csv, branchNodes, seconds)) {
                 failures++;
                 continue;
             }
@@ -114,6 +129,7 @@ int main(int argc, char* argv[]) {
     if (status == ParseStatus::Error)
         return 1;
 
+    // TEMPORARIO ====================================================
     if (opt.algorithm == "reativo") {
         return 1;
     }
@@ -121,8 +137,10 @@ int main(int argc, char* argv[]) {
     uint32_t baseSeed = opt.hasSeed ? opt.seed : generateSeed();
     printf("Seed base: %u\n", baseSeed);
 
+    CsvWriter csv(opt.csv);
     std::vector<std::string> files = listInstances(opt.instance);
 
+    // Guloso ignora alpha
     std::vector<double> alphas =
         (opt.algorithm == "guloso") ? std::vector<double>{0.0} : opt.alphas;
 
@@ -141,15 +159,15 @@ int main(int argc, char* argv[]) {
             }
 
             for (double alpha : alphas)
-                failures += runGroup(g, name, opt, alpha, baseSeed);
+                failures += runGroup(g, name, opt, alpha, baseSeed, csv);
         } catch (const std::exception& e) {
             fprintf(stderr, "[%s] erro: %s\n", name.c_str(), e.what());
             failures++;
         }
     }
 
-    printf("\nInstancias: %zu | ignoradas: %d | execucoes com falha: %d\n", files.size(), skipped,
-           failures);
+    printf("\nInstancias: %zu | ignoradas: %d | execucoes com falha: %d | resultados em %s\n",
+           files.size(), skipped, failures, opt.csv.c_str());
 
     return failures > 0 ? 1 : 0;
 }

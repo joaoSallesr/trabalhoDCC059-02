@@ -3,4 +3,30 @@ DCC059 - Trabalho 2 - Árvore geradora com mínimo de vértices de ramificação
 COMPILAÇÃO (Linux):
     make clean
     make all
-    make run
+
+USO:
+    ./main --instancia <arquivo|pasta> --algoritmo <guloso|randomizado|reativo> [opções]
+
+OPÇÕES:
+    --instancia  <caminho>   arquivo de instância ou pasta (percorre todos os .txt)
+    --algoritmo  <nome>      guloso | randomizado | reativo
+    --alpha      <a[,b,...]> valores de alpha (randomizado: um conjunto de execuções por alpha)
+    --iter       <n>         número de construções por execução
+    --bloco      <n>         tamanho do bloco (reativo)
+    --execucoes  <n>         execuções por instância e alpha (padrão 1); a execução r usa a
+                             semente (base + r - 1)
+    --seed       <n>         semente base (padrão: gerada por data/hora e impressa)
+    --csv        <arquivo>   arquivo de resultados (padrão results.csv)
+    --solucao                grava a solução em solution.txt (para uma única instância)
+    --ajuda                  mostra o uso
+
+EXEMPLOS:
+    # Guloso em uma instância
+    ./main --instancia instances/instance1.txt --algoritmo guloso
+
+    # Randomizado: 3 valores de alpha, 30 construções, 10 execuções, semente base 1000
+    ./main --instancia instances/Spd_Inst_Rid_Final2 --algoritmo randomizado --alpha 0.01,0.03,0.05 --iter 30 --execucoes 10 --seed 1000
+
+RESULTADOS:
+    Cada execução acrescenta uma linha ao CSV (só entram soluções aprovadas pelo verificador):
+    data_hora,instancia,algoritmo,alpha,iteracoes,bloco,semente,execucao,tempo_s,ramificacoes

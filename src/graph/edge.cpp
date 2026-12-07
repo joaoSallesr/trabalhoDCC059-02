@@ -6,9 +6,11 @@ Edge::Edge(int source, int destination, double weight)
 int Edge::getSource() const {
     return source;
 }
+
 int Edge::getDestination() const {
     return destination;
 }
+
 double Edge::getWeight() const {
     return weight;
 }

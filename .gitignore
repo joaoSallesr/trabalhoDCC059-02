@@ -1,3 +1,6 @@
 main
 main.exe
 solution.txt
+results.csv
+results/
+results_*.csv
