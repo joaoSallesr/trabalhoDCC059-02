@@ -1,8 +1,8 @@
 #!/bin/bash
-# Uso: ./rodar_experimentos.sh <algoritmo> <alphas> <iter> <execucoes> <seed> [jobs]
-# Ex.: ./rodar_experimentos.sh randomizado 0.05,0.1,0.3 30 10 1000 8
+# Uso: ./experimentos.sh <algoritmo> <alphas> <iter> <execucoes> <seed> [jobs]
+# Ex.: ./experimentos.sh randomizado 0.05,0.1,0.3 30 10 1000 8
 #
-# Reativo: ./rodar_experimentos.sh reativo 0.05,0.1,0.2,0.3,0.5 300 10 1000 8   (com BLOCK=40, padrão 40)
+# Reativo: ./experimentos.sh reativo 0.05,0.1,0.2,0.3,0.5 300 10 1000 8   (com BLOCK=40, padrão 40)
 #
 # Variáveis opcionais: INSTANCES_DIR (padrão: instances), BLOCK (tamanho do bloco do reativo, padrão 40)
 # Saída: results_<algoritmo>.csv (CSVs parciais ficam em results/<algoritmo>/)
